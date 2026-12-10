@@ -1,1 +1,1 @@
-window.GAME_SERVER_URL = "https://candelilla-socket-server.onrender.com";
+window.GAME_SERVER_URL = "https://juego-candelilla.onrender.com";
