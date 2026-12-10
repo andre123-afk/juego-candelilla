@@ -5,7 +5,15 @@ const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim());
+const io = new Server(server, {
+  cors: {
+    origin: allowedOrigins,
+    methods: ["GET", "POST"],
+  },
+});
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS = 2;
 const CHARACTERS = ["fuego", "agua"];

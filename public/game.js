@@ -1,10 +1,12 @@
 (() => {
-  const socket = io();
   const lobby = document.getElementById("lobby");
   const statusText = document.getElementById("status");
   const gameContainer = document.getElementById("game-container");
   const fireButton = document.getElementById("choose-fire");
   const waterButton = document.getElementById("choose-water");
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const socketUrl = isLocal ? window.location.origin : window.GAME_SERVER_URL;
+  const socket = socketUrl ? io(socketUrl) : io({ autoConnect: false });
   let game = null;
   let ownCharacter = null;
   let gameStarted = false;
@@ -31,6 +33,11 @@
     statusText.textContent = "Se perdió la conexión. Intentando reconectar...";
   });
 
+  socket.on("connect_error", (error) => {
+    console.error("No se pudo conectar con el servidor Socket.io:", error);
+    statusText.textContent = "No se pudo conectar al servidor. Revisa la URL de Render.";
+  });
+
   socket.on("estado_lobby", (state) => {
     ownCharacter = state.miPersonaje || ownCharacter;
     fireButton.disabled = gameStarted || Boolean(ownCharacter) || state.ocupados.fuego;
@@ -54,6 +61,12 @@
     fireButton.disabled = true;
     waterButton.disabled = true;
   });
+
+  if (!socketUrl) {
+    statusText.textContent = "Falta configurar la URL del servidor en public/config.js.";
+    fireButton.disabled = true;
+    waterButton.disabled = true;
+  }
 
   socket.on("iniciar_juego", (players) => {
     ownCharacter = players.personaje;
